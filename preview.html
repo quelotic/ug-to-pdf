@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UG to PDF</title>
+  <link rel="stylesheet" href="preview.css">
+  <style id="page-style"></style>
+</head>
+<body>
+  <aside class="panel" aria-label="Print options">
+    <div class="panel-head">
+      <h1>UG to PDF</h1>
+      <p class="hint">Changes apply instantly. When it looks right, print and choose <b>Save as PDF</b>.</p>
+    </div>
+
+    <button id="print" class="print-btn" type="button">Print / Save as PDF</button>
+    <p id="pages" class="hint"></p>
+
+    <fieldset>
+      <legend>Sections</legend>
+      <label><input type="checkbox" data-opt="showInfo"> Song info</label>
+      <div class="sub" data-parent="showInfo">
+        <label><input type="checkbox" data-opt="infoKey"> Key</label>
+        <label><input type="checkbox" data-opt="infoCapo"> Capo</label>
+        <label><input type="checkbox" data-opt="infoTuning"> Tuning</label>
+        <label><input type="checkbox" data-opt="infoDifficulty"> Difficulty</label>
+      </div>
+      <label><input type="checkbox" data-opt="showChords"> Chord diagrams</label>
+      <label><input type="checkbox" data-opt="showStrum"> Strumming patterns</label>
+      <label><input type="checkbox" data-opt="showNotes"> Author's notes / legend</label>
+      <div class="sub" data-parent="showNotes">
+        <div class="field-label">Notes text size</div>
+        <div class="range">
+          <input type="range" min="6" max="12" step="0.5" data-opt="notesSize" aria-label="Notes font size in points">
+          <output id="notesOut"></output>
+        </div>
+      </div>
+      <label><input type="checkbox" data-opt="footer"> Footer</label>
+      <div class="sub" data-parent="footer">
+        <label><input type="checkbox" data-opt="footTitle"> Song name</label>
+        <label><input type="checkbox" data-opt="footLink"> Link</label>
+        <label><input type="checkbox" data-opt="footDate"> Date</label>
+        <label><input type="checkbox" data-opt="footPages"> Page numbers</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Chord diagrams</legend>
+      <div class="seg" role="radiogroup" aria-label="Diagram size">
+        <label><input type="radio" name="chordSize" value="s" data-opt="chordSize"><span>Small</span></label>
+        <label><input type="radio" name="chordSize" value="m" data-opt="chordSize"><span>Medium</span></label>
+        <label><input type="radio" name="chordSize" value="l" data-opt="chordSize"><span>Large</span></label>
+      </div>
+      <label><input type="checkbox" data-opt="chordFingers"> Finger numbers</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Layout</legend>
+      <div class="field-label">Columns</div>
+      <div class="seg" role="radiogroup" aria-label="Columns">
+        <label><input type="radio" name="columns" value="auto" data-opt="columns"><span>Auto</span></label>
+        <label><input type="radio" name="columns" value="1" data-opt="columns"><span>One</span></label>
+        <label><input type="radio" name="columns" value="2" data-opt="columns"><span>Two</span></label>
+      </div>
+      <div class="field-label">Song text size</div>
+      <div class="seg" role="radiogroup" aria-label="Font size mode">
+        <label><input type="radio" name="fontMode" value="auto" data-opt="fontMode"><span>Fit width</span></label>
+        <label><input type="radio" name="fontMode" value="manual" data-opt="fontMode"><span>Manual</span></label>
+      </div>
+      <div class="range" id="songRange">
+        <input type="range" min="6" max="14" step="0.5" data-opt="fontSize" aria-label="Font size in points">
+        <output id="fontOut"></output>
+      </div>
+      <label><input type="checkbox" data-opt="sectionBreaks"> Keep sections together</label>
+      <p class="hint tip">Tip: point at any line of the song in the preview to add a blank line above it (+), remove one (−), start a new column or page there (⤓), edit the text (✎, or double-click it) or remove that part (🗑). Double-click the author's notes to edit them too.</p>
+      <button id="clearEdits" class="link-btn" type="button" hidden></button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Look</legend>
+      <div class="seg" role="radiogroup" aria-label="Colour">
+        <label><input type="radio" name="color" value="color" data-opt="color"><span>Colour chords</span></label>
+        <label><input type="radio" name="color" value="bw" data-opt="color"><span>Black &amp; white</span></label>
+      </div>
+    </fieldset>
+
+    <button id="reset" class="link-btn" type="button">Reset options</button>
+
+    <footer class="credit">by <a href="https://github.com/quelotic" target="_blank" rel="noopener">quelotic</a></footer>
+  </aside>
+
+  <main class="stage">
+    <article id="sheet" class="sheet" aria-live="polite"></article>
+  </main>
+
+  <script src="lib/parse.js"></script>
+  <script src="lib/chord-svg.js"></script>
+  <script src="lib/strum-svg.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
