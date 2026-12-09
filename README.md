@@ -2,57 +2,66 @@
 
 A Chrome extension that turns the Ultimate Guitar song you're looking at into a clean, printable A4 PDF.
 
-Each PDF contains:
+Each PDF has:
 - the song title, artist and type (chords or tab)
-- key (when the page lists one), capo, tuning and difficulty
+- key, capo, tuning and difficulty
 - a chord diagram for every chord in the song
 - the strumming patterns (when the page has them)
 - the author's notes (you can switch these off)
 - the song itself, with chords lined up over the lyrics and tab staves kept whole
 
-## Install (developer mode)
+## Install
 
-1. Get the code: `git clone https://github.com/quelotic/ug-to-pdf`, or on GitHub click **Code → Download ZIP** and unzip it.
-2. Open `chrome://extensions`.
+1. Go to the [latest release](https://github.com/quelotic/ug-to-pdf/releases/latest), download **ug-to-pdf-v….zip** and unzip it.
+2. In Chrome, open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and pick the `ug-to-pdf` folder.
+4. Click **Load unpacked** and pick the unzipped `ug-to-pdf` folder.
 5. Pin **UG to PDF** from the puzzle-piece menu so the button stays in the toolbar.
+
+Keep the folder where it is: Chrome loads the extension from it. To update, download the new release, replace the folder, and click the reload icon on the extension's card in `chrome://extensions`.
 
 ## Use
 
-1. Open any chords or tab page on `tabs.ultimate-guitar.com/tab/...`.
-2. Click the **UG to PDF** button. (It's greyed out and does nothing on any other page.) A preview tab opens with the A4 pages on the right and the options on the left.
+1. Open a chords or tab page on Ultimate Guitar (the address starts with `tabs.ultimate-guitar.com/tab/`). Official and Pro tabs aren't supported.
+2. Click the **UG to PDF** button. It's greyed out on any other page. A new tab opens with the pages on the right and the options on the left.
 3. Change the options. The pages update straight away, and what you see is what will print.
 4. Click **Print / Save as PDF**, choose **Save as PDF** as the destination, and save. The file name is filled in as `Artist - Song (Type)`.
 
-### Options (remembered between songs)
+### Options
+
+Your choices are remembered for the next song.
 
 | Option | What it does |
 |---|---|
-| Song info | The line under the title, with each item on its own switch: key, capo, tuning (on by default) and difficulty (off by default) |
-| Chord diagrams | Fingering boxes for every chord used; size S/M/L; finger numbers on/off |
-| Strumming patterns | Arrows with 1 & 2 & counts and the bpm |
-| Author's notes / legend | The comments or legend before the song starts, with its own text size slider |
-| Footer | On every page, each on its own switch: song name, date, "Page X of Y" (on by default) and the UG link (off by default) |
-| Columns | **Auto** switches to two columns only when the lines are short enough and it saves pages; or force One or Two |
-| Song text size | Only affects the song itself, not the notes. **Fit width** picks the largest size that keeps the widest line on one line (and drops a size if that saves a page); **Manual** uses the slider |
-| Keep sections together | Moves a whole verse, chorus or tab block to the next column instead of splitting it (on by default). A tab staff is never split, whatever this is set to |
-| Your own spacing | Point at any line of the song in the preview: **+** adds a blank line above it, **−** removes one, **⤓** starts a new column or page there, and **✂** (only while "Keep sections together" is on) lets that one section split across columns. A dashed "section moved" line in the preview shows where a section was pushed to the next column although part of it would have fitted; it isn't printed. Saved per song; **Clear my spacing** removes it. Auto columns and Fit width decide on the song as written, so your spacing never changes the column choice or the text size |
-| Colour chords / Black & white | Chord names in colour, or all black for printing |
+| Song info | The line under the title. Key, capo and tuning are on by default; difficulty is off |
+| Chord diagrams | A fingering box for every chord used, in small, medium or large, with or without finger numbers |
+| Strumming patterns | Up/down arrows with the 1 & 2 & counts and the bpm |
+| Author's notes / legend | The comments before the song starts, with their own text size |
+| Footer | On every page: song name, date and "Page X of Y" (on by default), and the link to the song (off by default) |
+| Columns | **Auto** uses two columns when the lines are short enough and it saves pages. Or pick One or Two |
+| Song text size | **Fit width** picks the largest size that keeps every line on one line. **Manual** lets you set it with the slider |
+| Keep sections together | Moves a whole verse, chorus or tab block to the next column instead of splitting it (on by default) |
+| Colour chords / Black & white | Chord names in colour, or all black |
 
-## How it works
+### Fine-tuning the layout
 
-- `background.js` reads the song data UG already sends with the page (`window.UGAPP.store.page.data`). It runs in the page's main world, so there is no scraping of the visible page and no extra network requests.
-- `lib/parse.js` turns UG's `[ch]`, `[tab]` and `[Section]` markup into blocks.
-- `lib/chord-svg.js` and `lib/strum-svg.js` draw the chord boxes and strum arrows as SVG, so they stay sharp in the PDF.
-- `preview.js` measures every block and places it onto real 210 × 297 mm pages, so the on-screen pages match the printed ones.
+Point at any line of the song in the preview and a small toolbar appears:
 
-Developer testing: `preview.html?src=path/to/song.json` loads a saved song JSON (the same shape `extract.js` returns) without the extension.
+| Button | What it does |
+|---|---|
+| **+** / **−** | Add or remove a blank line above it |
+| **⤓** | Start a new column or page there |
+| **✂** | Let this one section split across columns (when "Keep sections together" is on) |
+| **✎** | Edit the text (or double-click the line) |
+| **🗑** | Remove that part. A small tag stays in the preview so you can put it back |
 
-## Limits
+You can also double-click the author's notes to edit them. A dashed "section moved" line shows where a section was pushed to the next column; it isn't printed.
 
-- It only works on text chords/tab pages at `tabs.ultimate-guitar.com/tab/...`. It was tested on chords and tab pages, not on Official or Pro (interactive player) tabs.
-- If UG changes how it stores the page data, update `extract.js`.
+These changes are saved for each song. **Undo all my edits** in the options removes them.
+
+## Privacy
+
+The extension only reads the song page you click it on. It collects nothing and sends nothing anywhere; your options and edits stay in your browser.
 
 ## Disclaimer
 
