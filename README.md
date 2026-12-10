@@ -29,7 +29,7 @@ Keep the folder where it is: Chrome loads the extension from it. To update, down
 
 ### Options
 
-Your choices are remembered for the next song.
+Every song starts with the default options. The chords you hide are remembered for every song, and the edits you make to a song's layout and text are remembered for that song.
 
 | Option | What it does |
 |---|---|
