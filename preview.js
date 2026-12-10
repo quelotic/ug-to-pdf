@@ -30,6 +30,29 @@
     localStorage.removeItem('ugpdfOpts');
   } catch { /* not critical */ }
 
+  // ---------- chords you know (remembered across songs) ----------
+  // Unlike the layout options, this is about the player, not the song, so it is kept.
+  const KNOWN_KEY = 'ugpdfKnownChords';
+  let known = new Set();
+  async function loadKnown() {
+    try {
+      if (hasChrome && chrome.storage.sync) return new Set((await chrome.storage.sync.get(KNOWN_KEY))[KNOWN_KEY] || []);
+      return new Set(JSON.parse(localStorage.getItem(KNOWN_KEY) || '[]'));
+    } catch { return new Set(); }
+  }
+  function saveKnown() {
+    const list = [...known];
+    try {
+      if (hasChrome && chrome.storage.sync) chrome.storage.sync.set({ [KNOWN_KEY]: list });
+      else localStorage.setItem(KNOWN_KEY, JSON.stringify(list));
+    } catch { /* not critical */ }
+  }
+  function toggleKnown(name) {
+    if (known.has(name)) known.delete(name); else known.add(name);
+    saveKnown();
+    schedule();
+  }
+
   // ---------- manual edits (per song) ----------
   // edits: song-body block index -> {
   //   space: extra blank lines above, brk: start a new column/page, split: let the section split,
@@ -129,6 +152,8 @@
       startEdit(node);
     });
     sheet.addEventListener('click', (ev) => {
+      const ch = ev.target.closest('.chord[data-chord]');
+      if (ch && !editing) { toggleKnown(ch.dataset.chord); return; }
       const na = ev.target.closest('[data-notes-act]');
       if (na && !editing) { startNotesEdit(na.closest('.notes, .notes-add')); return; }
       const r = ev.target.closest('[data-ridx]');
@@ -323,6 +348,30 @@
       if (k === 'notes') return curNotes.length;
       return true;
     };
+    // One toggle per chord in the song; pressed = shown.
+    const names = has('chords') ? chordNames() : [];
+    const pick = $('#chordPick');
+    if (pick.dataset.names !== names.join('\n')) {
+      pick.dataset.names = names.join('\n');
+      pick.replaceChildren(...names.map(n => {
+        const b = el('button');
+        b.type = 'button';
+        b.dataset.chord = n;
+        b.textContent = n;
+        return b;
+      }));
+    }
+    let nHidden = 0;
+    pick.querySelectorAll('button').forEach(b => {
+      const off = known.has(b.dataset.chord);
+      if (off) nHidden++;
+      b.setAttribute('aria-pressed', String(!off));
+      b.title = off ? `Show the ${b.dataset.chord} diagram` : `Hide the ${b.dataset.chord} diagram`;
+      b.disabled = !opts.showChords;
+    });
+    $('#chordPickWrap').hidden = !names.length;
+    $('#chordPickWrap').style.opacity = opts.showChords ? '' : 0.45;
+    $('#showAllChords').hidden = !nHidden || !opts.showChords;
     const dis = { showChords: !has('chords'), showStrum: !has('strum'), showNotes: !has('notes') };
     for (const [k, off] of Object.entries(dis)) {
       const el = $(`[data-opt="${k}"]`);
@@ -344,6 +393,16 @@
         if (k === 'fontMode' && el.value === 'manual' && currentFont) opts.fontSize = currentFont;
         schedule();
       });
+    });
+    $('#chordPick').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-chord]');
+      if (b) toggleKnown(b.dataset.chord);
+    });
+    $('#showAllChords').addEventListener('click', () => {
+      // Only this song's chords: the ones you know from other songs stay hidden there.
+      for (const n of chordNames()) known.delete(n);
+      saveKnown();
+      schedule();
     });
     $('#print').addEventListener('click', () => window.print());
     $('#reset').addEventListener('click', () => { opts = { ...DEFAULTS }; schedule(); });
@@ -394,12 +453,15 @@
     return order;
   }
 
+  // The chords whose diagrams are printed: all of them except the ones you know.
+  const shownChords = () => chordNames().filter(n => !known.has(n));
+
   function chordsHtml() {
-    const names = chordNames();
+    const names = shownChords();
     if (!names.length) return '';
     const items = names.map(n => {
       const v = ((song.chords || {})[n] || [])[0] || UGChordSvg.fallback(n);
-      return `<div class="chord"><div class="nm">${esc(n)}</div>${UGChordSvg.render(n, v, { fingers: opts.chordFingers })}</div>`;
+      return `<div class="chord" data-chord="${esc(n).replace(/"/g, '&quot;')}" title="Click to hide (you know this one)"><div class="nm">${esc(n)}</div>${UGChordSvg.render(n, v, { fingers: opts.chordFingers })}</div>`;
     }).join('');
     return `<div class="blk-title">Chords</div><div class="chord-grid">${items}</div>`;
   }
@@ -485,7 +547,7 @@
     const top = [];
     const head = el('header', 'song-head', headerHtml());
     top.push(head);
-    if (opts.showChords && chordNames().length) top.push(el('section', 'chords', chordsHtml()));
+    if (opts.showChords && shownChords().length) top.push(el('section', 'chords', chordsHtml()));
     if (opts.showStrum && (song.strummings || []).length) top.push(el('section', 'strums', strumHtml()));
     if (opts.showNotes && curNotes.length) {
       const n = el('section', 'notes');
@@ -868,6 +930,7 @@
   (async () => {
     wirePanel();
     wireEditBar();
+    known = await loadKnown();
     song = await loadSong().catch(e => ({ error: 'Could not load the song: ' + e.message }));
     if (!song.error) {
       parsed = UGParse.parseSong(song.content);
