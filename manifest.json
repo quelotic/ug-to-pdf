@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UG to PDF",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turn the current Ultimate Guitar chords or tab page into a clean, printable A4 PDF with chord diagrams, strumming, key, capo and tuning.",
   "author": "quelotic",
   "homepage_url": "https://github.com/quelotic/ug-to-pdf",

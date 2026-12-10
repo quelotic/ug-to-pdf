@@ -5,7 +5,7 @@ A Chrome extension that turns the Ultimate Guitar song you're looking at into a 
 Each PDF has:
 - the song title, artist and type (chords or tab)
 - key, capo, tuning and difficulty
-- a chord diagram for every chord in the song
+- a chord diagram for every chord in the song (minus the ones you already know, if you hide them)
 - the strumming patterns (when the page has them)
 - the author's notes (you can switch these off)
 - the song itself, with chords lined up over the lyrics and tab staves kept whole
@@ -34,7 +34,7 @@ Your choices are remembered for the next song.
 | Option | What it does |
 |---|---|
 | Song info | The line under the title. Key, capo and tuning are on by default; difficulty is off |
-| Chord diagrams | A fingering box for every chord used, in small, medium or large, with or without finger numbers |
+| Chord diagrams | A fingering box for every chord used, in small, medium or large, with or without finger numbers. Hide the chords you already know by clicking them under "Chords to show" or on the page; they stay hidden in every song |
 | Strumming patterns | Up/down arrows with the 1 & 2 & counts and the bpm |
 | Author's notes / legend | The comments before the song starts, with their own text size |
 | Footer | On every page: song name, date and "Page X of Y" (on by default), and the link to the song (off by default) |
